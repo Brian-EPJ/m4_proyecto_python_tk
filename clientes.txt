@@ -1,0 +1,3 @@
+1,ClienteRegular,Michi,michi@gmail.com,111222333,Michilan,Ninguno
+2,ClientePremium,Trulo Manolo,Trulo@gmail.com,11122233,El carmen,Oro
+3,ClienteCorporativo,Fiu,Fiu@gmail.com,11122233344,El carmen,200031512
