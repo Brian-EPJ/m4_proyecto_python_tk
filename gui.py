@@ -1,7 +1,7 @@
 import tkinter as tk
 from tkinter import messagebox, ttk
 from modelo import ClienteRegular, ClientePremium, ClienteCorporativo
-from excepciones import ErrorValidacion
+from excepciones import ErrorValidacion, ClienteDuplicadoError
 import persistencia
 
 class AplicacionClientes:
@@ -118,7 +118,7 @@ class AplicacionClientes:
                 # Validación de unicidad
                 if not cliente_a_editar:
                     if any(c.identificador == var_id.get() for c in self.clientes):
-                        raise ValueError("El ID ya existe en el sistema.")
+                        raise ClienteDuplicadoError("El ID ya existe en el sistema.")
 
                 tipo = var_tipo.get()
                 

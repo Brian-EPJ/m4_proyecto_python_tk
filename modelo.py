@@ -1,5 +1,5 @@
 import re
-from excepciones import ErrorValidacion, EmailInvalidoError, TelefonoInvalidoError, DireccionInvalidaError
+from excepciones import EmailInvalidoError, TelefonoInvalidoError, DireccionInvalidaError, RutInvalidoError
 
 class Cliente:
     """
@@ -133,7 +133,7 @@ class ClienteCorporativo(Cliente):
         """Implementa el algoritmo matemático Módulo 11 para validar el RUT chileno."""
         rut = valor.replace(".", "").replace("-", "").upper()
         if not rut or len(rut) < 2:
-            raise ErrorValidacion("El RUT ingresado está vacío o es muy corto.")
+            raise RutInvalidoError("El RUT ingresado está vacío o es muy corto.")
         
         cuerpo = rut[:-1]
         dv_ingresado = rut[-1]
@@ -160,9 +160,9 @@ class ClienteCorporativo(Cliente):
                 dv_calculado = str(dv_calculado)
                 
             if dv_ingresado != dv_calculado:
-                raise ErrorValidacion("RUT inválido. El dígito verificador no coincide matemáticamente.")
+                raise RutInvalidoError("RUT inválido. El dígito verificador no coincide matemáticamente.")
         except ValueError:
-            raise ErrorValidacion("Formato de RUT incorrecto.")
+            raise RutInvalidoError("Formato de RUT incorrecto.")
             
         self._rut_empresa = valor
 

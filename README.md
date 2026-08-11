@@ -13,6 +13,7 @@ Este proyecto es una aplicación de escritorio desarrollada en Python orientada 
 - **Clases y Objetos:** Se implementó una clase base `Cliente` y se instancian objetos en la GUI.
 - **Encapsulación:** Los atributos sensibles como `email`, `telefono`, `direccion` y `rut_empresa` están protegidos (`_atributo`) y se acceden mediante propiedades (`@property`).
 - **Validaciones Avanzadas:** Dentro de los métodos *setter*, se levantan excepciones si los datos no cumplen los formatos esperados. Destaca la implementación del **algoritmo matemático Módulo 11** para validar estrictamente que el RUT ingresado para clientes corporativos sea real.
+- Cabe notar que `nivel_vip` (en `ClientePremium`) es un atributo público simple, sin `@property` ni validación propia — a diferencia de `rut_empresa`, que sí pasa por un setter con validación estricta.
 - **Métodos Especiales (Magics):** 
   - `__str__`: Facilita la impresión del objeto.
   - `__eq__`: Permite comparar si dos clientes son el mismo basado en su identificador.
@@ -23,13 +24,15 @@ Este proyecto es una aplicación de escritorio desarrollada en Python orientada 
 - **Polimorfismo:** El método `obtener_beneficios()` está sobrescrito en cada subclase, entregando distintos resultados dependiendo de la instancia utilizada, lo cual se evidencia al presionar el botón "Ver Beneficio" en la GUI. Además, el método `a_texto()` guarda información diferenciada según el tipo de cliente.
 
 ### 3. Manejo de Errores y Excepciones
-- Se creó el archivo `excepciones.py` conteniendo excepciones personalizadas que heredan de `Exception`.
+- Se creó el archivo `excepciones.py` con una jerarquía de dos niveles: `ErrorValidacion` hereda directamente de `Exception`, y de ella heredan cinco excepciones específicas: `EmailInvalidoError`, `TelefonoInvalidoError`, `DireccionInvalidaError`, `RutInvalidoError` y `ClienteDuplicadoError`.
 - En la interfaz de usuario (`gui.py`), se utilizan bloques `try/except` para capturar estos errores y mostrar advertencias amigables al usuario utilizando `messagebox`.
-- Se previenen errores de duplicidad validando que no se puedan crear dos clientes con el mismo ID.
+- Se previenen errores de duplicidad validando que no se puedan crear dos clientes con el mismo ID; si ocurre, se lanza `ClienteDuplicadoError`.
+- La validación del RUT  lanza específicamente `RutInvalidoError` cuando el dígito verificador no coincide o el formato es incorrecto.
 
 ### 4. Persistencia de Datos
-- Las operaciones CRUD se guardan en el archivo `clientes.txt`.
+- Las operaciones CRUD se guardan en el archivo `clientes.txt` mediante las funciones `guardar_clientes()` y `cargar_clientes()`, definidas en un módulo independiente, `persistencia.py`, que `gui.py` importa y utiliza (no son métodos de `AplicacionClientes`).
 - Se utiliza el gestor de contexto `with open(...)` para asegurar que el archivo se abre, se lee/edita y se cierra correctamente bajo cualquier circunstancia.
+- `cargar_clientes()` reconstruye dinámicamente el objeto correcto (`ClienteRegular`, `ClientePremium` o `ClienteCorporativo`) según el tipo guardado en cada línea del archivo.
 
 ### 5. Interfaz Gráfica (GUI)
 - Implementada usando el módulo estándar `tkinter`.
@@ -44,13 +47,16 @@ El signo más (+) indica que los métodos son públicos y pueden ser llamados de
 
 **Herencia (Flechas con punta blanca vacía ◁--):**
 Se observa claramente cómo ClienteRegular, ClientePremium y ClienteCorporativo heredan de la clase padre Cliente.
-También se muestra cómo las excepciones personalizadas heredan de la clase nativa de Python Exception.
+Las excepciones personalizadas siguen una jerarquía de dos niveles: Exception ◁-- ErrorValidacion, y de ErrorValidacion heredan EmailInvalidoError, TelefonoInvalidoError, DireccionInvalidaError, RutInvalidoError y ClienteDuplicadoError.
 
 **Polimorfismo:**
 Queda evidenciado al ver que el método obtener_beneficios() está presente tanto en la clase base como en todas las clases hijas (sobrescritura de métodos).
 
 **Agregación (Rombo vacío ◇--):**
 La clase AplicacionClientes (la GUI) tiene una relación de agregación con Cliente. Esto significa que la aplicación "contiene" una lista de múltiples clientes para poder funcionar (- clientes : list~Cliente~).
+
+**Dependencia (Flecha punteada ⇢):**
+AplicacionClientes depende del módulo persistencia para guardar/cargar datos, y persistencia a su vez depende de ClienteRegular, ClientePremium y ClienteCorporativo para reconstruir los objetos al leer el archivo.
 
 ## Cómo ejecutar el proyecto
 1. Asegúrate de tener Python 3.x instalado.
